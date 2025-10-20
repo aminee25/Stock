@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق إدارة المخزون</title>
+    <meta name="theme-color" content="#007AFF">
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            color: #333;
+            direction: rtl;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: max(20px, env(safe-area-inset-top));
+        }
+
+        .header {
+            background: linear-gradient(135deg, #007AFF, #0056CC);
+            color: white;
+            padding: 25px 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3);
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .button {
+            background: #007AFF;
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            margin: 8px 0;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 122, 255, 0.2);
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.3);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .secondary {
+            background: #6c757d;
+        }
+
+        .success {
+            background: #28a745;
+        }
+
+        .danger {
+            background: #dc3545;
+        }
+
+        .warning {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 14px;
+            margin: 12px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            border: 1px solid #f0f0f0;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .low-stock {
+            border-right: 6px solid #ffc107;
+            background: linear-gradient(135deg, #fffbf0, #fff9e6);
+        }
+
+        .critical-stock {
+            border-right: 6px solid #dc3545;
+            background: linear-gradient(135deg, #fff5f5, #ffe6e6);
+        }
+
+        .input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            margin: 8px 0;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #007AFF;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .active {
+            display: block;
+        }
+
+        .product-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .product-description {
+            color: #666;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        .product-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .quantity {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-low {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-critical {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .quick-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quick-btn:active {
+            transform: scale(0.95);
+        }
+
+        .add-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .alert-badge {
+            background: #dc3545;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px) scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #dc3545;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.4);
+            z-index: 1001;
+            animation: notificationSlideIn 0.5s ease;
+            display: none;
+        }
+
+        @keyframes notificationSlideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            display: flex;
+            padding: 12px;
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+            justify-content: space-around;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 24px;
+        }
+
+        .tab-btn.active {
+            background: #007AFF;
+            color: white;
+        }
+
+        .main-content {
+            margin-bottom: 80px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+                padding-top: max(15px, env(safe-area-inset-top));
+            }
+            
+            .title {
+                font-size: 24px;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- الإشعارات -->
+    <div id="notification" class="notification">
+        🚨 تنبيه! هناك منتجات تحتاج إلى إعادة طلب
+    </div>
+
+    <div class="container">
+        <!-- الشاشة الرئيسية -->
+        <div id="homeScreen" class="screen active">
+            <div class="header">
+                <h1 class="title">📦 إدارة المخزون</h1>
+                <p class="subtitle" id="alertCount">منتجات تحتاج اهتمام: <span id="alertNumber">0</span></p>
+            </div>
+
+            <button class="button success" onclick="showScreen('addProductScreen')">
+                ➕ إضافة منتج جديد
+            </button>
+
+            <button class="button warning" onclick="showAlerts()" id="alertsButton">
+                🚨 التنبيهات (<span id="alertsCount">0</span>)
+            </button>
+
+            <button class="button secondary" onclick="showScreen('transactionsScreen')">
+                📋 سجل الحركات
+            </button>
+
+            <div class="main-content">
+                <div id="productsList" class="fade-in">
+                    <!-- المنتجات تظهر هنا -->
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة إضافة المنتج -->
+        <div id="addProductScreen" class="screen">
+            <div class="header">
+                <h1 class="title">إضافة منتج جديد</h1>
+            </div>
+
+            <input type="text" class="input" id="productName" placeholder="اسم المنتج *" required>
+            <textarea class="input" id="productDescription" placeholder="وصف المنتج" rows="3"></textarea>
+            <input type="text" class="input" id="productBarcode" placeholder="كود المنتج (اختياري)">
+            <input type="number" class="input" id="productMinStock" placeholder="حد التنبيه" value="3" min="0">
+            <input type="number" class="input" id="productPrice" placeholder="السعر (اختياري)" step="0.01" min="0">
+            <input type="text" class="input" id="productLocation" placeholder="الموقع" value="المخزن الرئيسي">
+
+            <button class="button success" onclick="addProduct()">
+                💾 حفظ المنتج
+            </button>
+
+            <button class="button secondary" onclick="showScreen('homeScreen')">
+                ↩️ رجوع
+            </button>
+        </div>
+
+        <!-- شاشة الحركات -->
+        <div id="transactionsScreen" class="screen">
+            <div class="header">
+                <h1 class="title">سجل الحركات</h1>
+            </div>
+
+            <button class="button secondary" onclick="showScreen('homeScreen')">
+                ↩️ رجوع للرئيسية
+            </button>
+
+            <div id="transactionsList">
+                <!-- الحركات تظهر هنا -->
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة التنبيهات -->
+    <div id="alertsModal" class="modal">
+        <div class="modal-content">
+            <h2 style="text-align: center; margin-bottom: 20px; color: #dc3545;">🚨 تنبيهات المخزون</h2>
+            <div id="alertsList">
+                <!-- التنبيهات تظهر هنا -->
+            </div>
+            <button class="button secondary" onclick="hideModal('alertsModal')" style="margin-top: 20px;">
+                إغلاق
+            </button>
+        </div>
+    </div>
+
+    <!-- شريط التبويب السفلي -->
+    <div class="tab-bar">
+        <button class="tab-btn active" onclick="showScreen('homeScreen')">🏠</button>
+        <button class="tab-btn" onclick="showScreen('addProductScreen')">➕</button>
+        <button class="tab-btn" onclick="showScreen('transactionsScreen')">📋</button>
+        <button class="tab-btn" onclick="showAlerts()">🚨</button>
+    </div>
+
+    <script>
+        // بيانات التطبيق
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+        // تحميل البيانات عند البدء
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProducts();
+            loadTransactions();
+            checkAlerts();
+            
+            // التحقق من التنبيهات كل 30 ثانية
+            setInterval(checkAlerts, 30000);
+        });
+
+        // عرض الشاشات
+        function showScreen(screenId) {
+            // إخفاء جميع الشاشات
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            
+            // إظهار الشاشة المطلوبة
+            document.getElementById(screenId).classList.add('active');
+            
+            // تحديث التبويبات
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // تحديث حالة التبويب النشط
+            if (screenId === 'homeScreen') {
+                document.querySelectorAll('.tab-btn')[0].classList.add('active');
+                loadProducts();
+            } else if (screenId === 'addProductScreen') {
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            } else if (screenId === 'transactionsScreen') {
+                document.querySelectorAll('.tab-btn')[2].classList.add('active');
+                loadTransactions();
+            }
+        }
+
+        // إظهار/إخفاء النوافذ المنبثقة
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // إظهار التنبيهات
+        function showAlerts() {
+            const lowStockProducts = products.filter(product => product.quantity <= 3);
+            const alertsList = document.getElementById('alertsList');
+            
+            alertsList.innerHTML = '';
+            
+            if (lowStockProducts.length === 0) {
+                alertsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎉</div>
+                        <h3>لا توجد تنبيهات</h3>
+                        <p>جميع المنتجات بمستوى جيد</p>
+                    </div>
+                `;
+            } else {
+                lowStockProducts.forEach(product => {
+                    const urgency = product.quantity === 0 ? '🚨 منتهي' : 
+                                  product.quantity === 1 ? '🔥 حرج' : 
+                                  product.quantity === 2 ? '⚠️ منخفض' : '📉 اقترب النفاد';
+                    
+                    const urgencyColor = product.quantity === 0 ? 'critical-stock' : 
+                                       product.quantity <= 2 ? 'low-stock' : 'low-stock';
+                    
+                    alertsList.innerHTML += `
+                        <div class="card ${urgencyColor}">
+                            <div class="product-name">${product.name}</div>
+                            <div class="product-info">
+                                <span class="quantity">الكمية: ${product.quantity}</span>
+                                <span class="status ${product.quantity === 0 ? 'status-critical' : product.quantity <= 2 ? 'status-low' : 'status-low'}">
+                                    ${urgency}
+                                </span>
+                            </div>
+                            <div style="color: #666; margin-bottom: 12px;">
+                                حد التنبيه: ${product.min_stock || 3}
+                            </div>
+                            <button class="button success" onclick="quickRestock('${product.id}'); hideModal('alertsModal');">
+                                📦 إضافة 10 إلى المخزون
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+            
+            showModal('alertsModal');
+        }
+
+        // التحقق من التنبيهات
+        function checkAlerts() {
+            const lowStockProducts = products.filter(product => product.quantity <= 3);
+            const alertCount = lowStockProducts.length;
+            
+            // تحديث العداد
+            document.getElementById('alertNumber').textContent = alertCount;
+            document.getElementById('alertsCount').textContent = alertCount;
+            
+            // تحديث لون زر التنبيهات
+            const alertsButton = document.getElementById('alertsButton');
+            if (alertCount > 0) {
+                alertsButton.className = 'button danger';
+                
+                // إظهار إشعار إذا كان هناك منتجات منخفضة
+                showNotification();
+            } else {
+                alertsButton.className = 'button warning';
+            }
+            
+            return lowStockProducts;
+        }
+
+        // إظهار إشعار
+        function showNotification() {
+            const notification = document.getElementById('notification');
+            notification.style.display = 'block';
+            
+            // إخفاء الإشعار بعد 5 ثوان
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 5000);
+        }
+
+        // إضافة سريعة للمخزون
+        function quickRestock(productId) {
+            const productIndex = products.findIndex(p => p.id === productId);
+            if (productIndex !== -1) {
+                const oldQuantity = products[productIndex].quantity;
+                const newQuantity = oldQuantity + 10;
+                products[productIndex].quantity = newQuantity;
+                
+                // إضافة حركة
+                const transaction = {
+                    id: Date.now().toString(),
+                    type: 'إعادة طلب',
+                    product_id: productId,
+                    product_name: products[productIndex].name,
+                    quantity: newQuantity,
+                    user: 'النظام',
+                    created_at: new Date().toISOString(),
+                    notes: `إعادة طلب تلقائي: تم إضافة 10 وحدات`
+                };
+                transactions.push(transaction);
+
+                // حفظ التغييرات
+                saveData();
+                
+                // إعادة تحميل البيانات
+                loadProducts();
+                checkAlerts();
+                
+                // إظهار رسالة نجاح
+                alert('تم إضافة 10 وحدات إلى المخزون بنجاح!');
+            }
+        }
+
+        // إضافة منتج جديد
+        function addProduct() {
+            const name = document.getElementById('productName').value.trim();
+            const description = document.getElementById('productDescription').value.trim();
+            const barcode = document.getElementById('productBarcode').value.trim();
+            const min_stock = parseInt(document.getElementById('productMinStock').value) || 3;
+            const price = parseFloat(document.getElementById('productPrice').value) || 0;
+            const location = document.getElementById('productLocation').value.trim() || 'المخزن الرئيسي';
+
+            if (!name) {
+                alert('يرجى إدخال اسم المنتج');
+                return;
+            }
+
+            const product = {
+                id: Date.now().toString(),
+                name,
+                description,
+                barcode,
+                min_stock,
+                price,
+                location,
+                quantity: 0,
+                created_at: new Date().toISOString()
+            };
+
+            products.push(product);
+            
+            // إضافة حركة
+            const transaction = {
+                id: Date.now().toString(),
+                type: 'إضافة منتج',
+                product_id: product.id,
+                product_name: product.name,
+                quantity: 0,
+                user: 'المسؤول',
+                created_at: new Date().toISOString(),
+                notes: 'تم إضافة المنتج جديد'
+            };
+            transactions.push(transaction);
+
+            // حفظ البيانات
+            saveData();
+
+            // تنظيف الحقول
+            document.getElementById('productName').value = '';
+            document.getElementById('productDescription').value = '';
+            document.getElementById('productBarcode').value = '';
+            document.getElementById('productMinStock').value = '3';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productLocation').value = 'المخزن الرئيسي';
+
+            alert('تم إضافة المنتج بنجاح!');
+            showScreen('homeScreen');
+        }
+
+        // تحميل المنتجات
+        function loadProducts() {
+            const productsList = document.getElementById('productsList');
+            productsList.innerHTML = '';
+
+            if (products.length === 0) {
+                productsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📦</div>
+                        <h3>لا توجد منتجات</h3>
+                        <p>ابدأ بإضافة منتج جديد</p>
+                    </div>
+                `;
+                return;
+            }
+
+            products.forEach(product => {
+                const isLowStock = product.quantity <= 3;
+                const cardClass = product.quantity === 0 ? 'critical-stock' : 
+                                product.quantity <= 3 ? 'low-stock' : '';
+                
+                const status = product.quantity === 0 ? 'منتهي' : 
+                             product.quantity <= 2 ? 'منخفض جداً' : 
+                             product.quantity <= 3 ? 'منخفض' : 'متوفر';
+                
+                const statusClass = product.quantity === 0 ? 'status-critical' : 
+                                  product.quantity <= 3 ? 'status-low' : 'status-available';
+
+                productsList.innerHTML += `
+                    <div class="card ${cardClass}">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-description">${product.description || 'لا يوجد وصف'}</div>
+                        
+                        <div class="product-info">
+                            <span class="quantity">الكمية: ${product.quantity}</span>
+                            <span class="status ${statusClass}">${status}</span>
+                        </div>
+
+                        ${product.min_stock > 0 ? `
+                            <div style="color: #666; margin-bottom: 12px;">
+                                حد التنبيه: ${product.min_stock}
+                            </div>
+                        ` : ''}
+
+                        <div class="quick-actions">
+                            <button class="quick-btn add-btn" onclick="updateQuantity('${product.id}', ${product.quantity + 1})">+1</button>
+                            <button class="quick-btn remove-btn" onclick="updateQuantity('${product.id}', ${product.quantity - 1})">-1</button>
+                            <button class="quick-btn add-btn" onclick="updateQuantity('${product.id}', ${product.quantity + 5})">+5</button>
+                            <button class="quick-btn remove-btn" onclick="updateQuantity('${product.id}', ${product.quantity - 5})">-5</button>
+                        </div>
+
+                        ${isLowStock ? `
+                            <div style="color: #dc3545; font-size: 14px; margin-top: 8px; text-align: center;">
+                                ⚠️ يحتاج إعادة طلب
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            });
+        }
+
+        // تحديث الكمية
+        function updateQuantity(productId, newQuantity) {
+            if (newQuantity < 0) {
+                alert('لا يمكن أن تكون الكمية أقل من الصفر');
+                return;
+            }
+
+            const productIndex = products.findIndex(p => p.id === productId);
+            if (productIndex !== -1) {
+                const oldQuantity = products[productIndex].quantity;
+                products[productIndex].quantity = newQuantity;
+                
+                // إضافة حركة
+                const type = newQuantity > oldQuantity ? 'إضافة' : 'سحب';
+                const transaction = {
+                    id: Date.now().toString(),
+                    type: type,
+                    product_id: productId,
+                    product_name: products[productIndex].name,
+                    quantity: newQuantity,
+                    user: 'المسؤول',
+                    created_at: new Date().toISOString(),
+                    notes: `تم ${type} الكمية من ${oldQuantity} إلى ${newQuantity}`
+                };
+                transactions.push(transaction);
+
+                // حفظ التغييرات
+                saveData();
+                
+                // إعادة تحميل البيانات
+                loadProducts();
+                checkAlerts();
+            }
+        }
+
+        // تحميل الحركات
+        function loadTransactions() {
+            const transactionsList = document.getElementById('transactionsList');
+            transactionsList.innerHTML = '';
+
+            if (transactions.length === 0) {
+                transactionsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <h3>لا توجد حركات</h3>
+                        <p>سيظهر سجل الحركات هنا</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // عرض آخر 50 حركة
+            const recentTransactions = transactions.slice(-50).reverse();
+            
+            recentTransactions.forEach(transaction => {
+                const typeColor = transaction.type === 'إضافة' ? 'status-available' : 
+                                transaction.type === 'سحب' ? 'status-critical' : 
+                                'status-low';
+                
+                transactionsList.innerHTML += `
+                    <div class="card">
+                        <div class="product-name">${transaction.product_name}</div>
+                        <div class="product-info">
+                            <span class="status ${typeColor}">${transaction.type}</span>
+                            <span class="quantity">الكمية: ${transaction.quantity}</span>
+                        </div>
+                        <div style="color: #666; margin-bottom: 8px;">
+                            ${new Date(transaction.created_at).toLocaleString('ar-SA')}
+                        </div>
+                        <div style="color: #999; font-size: 14px;">
+                            ${transaction.notes}
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // حفظ البيانات
+        function saveData() {
+            localStorage.setItem('products', JSON.stringify(products));
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+    </script>
+</body>
+</html>
